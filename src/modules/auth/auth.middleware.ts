@@ -32,3 +32,8 @@ export const authenticate: RequestHandler = (req, _res, next) => {
     throw new AppError(401, "Session expired. Sign in again.");
   }
 };
+
+export const optionalAuthenticate: RequestHandler = (req, res, next) => {
+  if (!req.header("authorization")) return next();
+  return authenticate(req, res, next);
+};

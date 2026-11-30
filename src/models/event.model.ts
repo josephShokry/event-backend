@@ -13,6 +13,8 @@ const eventSchema = new Schema(
   {
     name: { type: String, required: true, trim: true, minlength: 1, maxlength: 200 },
     details: { type: String, required: true, trim: true },
+    creatorId: { type: Schema.Types.ObjectId, ref: "User" },
+    visibility: { type: String, enum: ["public", "private"], default: "private", required: true },
     instances: { type: [eventInstanceSchema], default: [] },
   },
   { timestamps: true },
