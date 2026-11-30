@@ -2,6 +2,7 @@ import bcrypt from "bcrypt";
 import { OAuth2Client } from "google-auth-library";
 import jwt from "jsonwebtoken";
 import { UserModel } from "../../models/user.model";
+import { EventModel } from "../../models/event.model";
 import { env } from "../../config/env";
 import { AppError } from "../../utils/AppError";
 import type { SignInInput, SignUpInput } from "./auth.schema";
@@ -24,7 +25,14 @@ function profile(user: { _id: unknown; name: string; email?: string | null }) {
   };
 }
 
-function sessionResponse(user: { _id: unknown; name: string; email?: string | null }) {
+async function sessionResponse(user: { _id: unknown; name: string; email?: string | null }) {
+  if (user.email && env.LEGACY_EVENT_OWNER_EMAIL === user.email.toLowerCase()) {
+    await EventModel.updateMany(
+      { creatorId: null },
+      { $set: { creatorId: user._id, visibility: "private" } },
+    );
+  }
+
   return {
     token: createSession(String(user._id)),
     user: profile(user),
@@ -107,6 +115,12 @@ export async function getSessionUser(userId: string) {
   const user = await UserModel.findById(userId);
   if (!user) {
     throw new AppError(401, "Account no longer exists");
+  }
+  if (user.email && env.LEGACY_EVENT_OWNER_EMAIL === user.email.toLowerCase()) {
+    await EventModel.updateMany(
+      { creatorId: null },
+      { $set: { creatorId: user._id, visibility: "private" } },
+    );
   }
   return profile(user);
 }

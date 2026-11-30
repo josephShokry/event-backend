@@ -9,6 +9,7 @@ const envSchema = z.object({
   MONGODB_URI: z.string().min(1),
   JWT_SECRET: z.string().min(32),
   GOOGLE_CLIENT_ID: z.string().optional(),
+  LEGACY_EVENT_OWNER_EMAIL: z.string().email().transform((value) => value.toLowerCase()).optional(),
 });
 
 const parsed = envSchema.safeParse(process.env);
