@@ -1,4 +1,5 @@
 import { UserModel } from "../../models/user.model";
+import { EventModel } from "../../models/event.model";
 import { AppError } from "../../utils/AppError";
 import type { UserInput } from "./users.schema";
 
@@ -9,7 +10,12 @@ export async function createUser(ownerId: string, input: UserInput) {
 }
 
 export async function listUsers(ownerId: string) {
-  return UserModel.find({ createdBy: ownerId }).sort({ name: 1 });
+  const [contactIds, eventIds] = await Promise.all([
+    UserModel.find({ createdBy: ownerId }).distinct("_id"),
+    EventModel.find({ creatorId: ownerId }).distinct("instances.registeredUserIds"),
+  ]);
+  const ids = [...new Set([...contactIds, ...eventIds].map((id) => id.toString()))];
+  return UserModel.find({ _id: { $in: ids } }).sort({ name: 1 });
 }
 
 export async function getUser(ownerId: string, id: string) {
