@@ -1,0 +1,22 @@
+import "dotenv/config";
+import { z } from "zod";
+
+// Validate environment variables once at startup. If anything is missing or
+// wrong, the app fails immediately with a clear message instead of crashing later.
+const envSchema = z.object({
+  NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
+  PORT: z.coerce.number().default(3000),
+  MONGODB_URI: z.string().min(1),
+});
+
+const parsed = envSchema.safeParse(process.env);
+
+if (!parsed.success) {
+  console.error("Invalid environment variables:");
+  for (const issue of parsed.error.issues) {
+    console.error(`  - ${issue.path.join(".")}: ${issue.message}`);
+  }
+  process.exit(1);
+}
+
+export const env = parsed.data;
