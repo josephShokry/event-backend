@@ -61,9 +61,11 @@ export async function listEvents(ownerId: string) {
 
 export async function listPublicEvents(query: string | undefined, from: Date | undefined) {
   const search = query?.trim();
+  const today = new Date();
+  const startDate = from && from > today ? from : today;
   const match = search ? { name: { $regex: search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), $options: "i" } } : {};
   const events = await EventModel.find({ visibility: "public", ...match }).sort({ createdAt: -1 });
-  const upcoming = events.map((event) => publicEvent(event, from || new Date()))
+  const upcoming = events.map((event) => publicEvent(event, startDate))
     .filter((event) => event.instances.length > 0);
   return upcoming;
 }
