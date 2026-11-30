@@ -4,6 +4,7 @@ import helmet from "helmet";
 import { errorHandler, notFound } from "./middleware/error";
 import userRoutes from "./modules/users/users.routes";
 import eventRoutes from "./modules/events/events.routes";
+import authRoutes from "./modules/auth/auth.routes";
 
 // The app is built here and started in index.ts. Keeping them separate
 // lets tests import `app` without opening a port.
@@ -35,6 +36,7 @@ app.get("/health", (_req, res) => {
 
 app.use("/api/users", userRoutes);
 app.use("/api/events", eventRoutes);
+app.use("/api/auth", authRoutes);
 
 // Order matters: these two must come last.
 app.use(notFound);
