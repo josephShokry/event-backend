@@ -9,8 +9,24 @@ import eventRoutes from "./modules/events/events.routes";
 // lets tests import `app` without opening a port.
 const app = express();
 
+const isAllowedOrigin = (origin: string) => {
+  try {
+    const hostname = new URL(origin).hostname.toLowerCase();
+    const isLocal = hostname === "localhost" || hostname === "127.0.0.1" || hostname === "[::1]";
+    const isAttendVercel = hostname.startsWith("attend-frontend-") && hostname.endsWith(".vercel.app");
+    return isLocal || isAttendVercel;
+  } catch {
+    return false;
+  }
+};
+
 app.use(helmet());
-app.use(cors());
+app.use(cors({
+  origin: (origin, callback) => {
+    // Requests without an Origin header (for example, health checks) are allowed.
+    callback(null, !origin || isAllowedOrigin(origin));
+  },
+}));
 app.use(express.json({ limit: "1mb" }));
 
 app.get("/health", (_req, res) => {
